@@ -56,7 +56,7 @@ private:
 
     snd_pcm_t* handle_;
     bool first_;
-    std::chrono::time_point<std::chrono::steady_clock> nextTick_;
+    std::chrono::time_point<chronos::clk> nextTick_;
     boost::asio::steady_timer read_timer_;
     std::string device_;
     std::chrono::microseconds silence_;

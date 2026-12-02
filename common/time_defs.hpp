@@ -29,6 +29,7 @@
 
 #ifndef WINDOWS
 #include <sys/time.h>
+#include <time.h>
 #else
 #include <Windows.h>
 #include <stdint.h>
@@ -38,11 +39,28 @@
 
 namespace chronos
 {
-using clk =
-#ifndef WINDOWS
-    std::chrono::steady_clock;
+#if defined(CLOCK_MONOTONIC_RAW) && !defined(WINDOWS) && !defined(MACOS)
+/// Like steady_clock, but on CLOCK_MONOTONIC_RAW: NTP neither steps nor slews it,
+/// so its rate stays the crystal's and clients don't have to follow NTP's corrections.
+struct raw_clock
+{
+    using duration = std::chrono::nanoseconds;
+    using rep = duration::rep;
+    using period = duration::period;
+    using time_point = std::chrono::time_point<raw_clock>;
+    static constexpr bool is_steady = true;
+    static time_point now() noexcept
+    {
+        struct timespec ts;
+        clock_gettime(CLOCK_MONOTONIC_RAW, &ts);
+        return time_point(duration(static_cast<rep>(ts.tv_sec) * 1000000000 + ts.tv_nsec));
+    }
+};
+using clk = raw_clock;
+#elif !defined(WINDOWS)
+using clk = std::chrono::steady_clock;
 #else
-    std::chrono::system_clock;
+using clk = std::chrono::system_clock;
 #endif
 using time_point_clk = std::chrono::time_point<clk>;
 using sec = std::chrono::seconds;

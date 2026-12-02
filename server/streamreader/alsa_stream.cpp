@@ -85,7 +85,7 @@ void AlsaStream::start()
 
     initAlsa();
     first_ = true;
-    tvEncodedChunk_ = std::chrono::steady_clock::now();
+    tvEncodedChunk_ = chronos::clk::now();
     PcmStream::start();
     // wait(read_timer_, std::chrono::milliseconds(chunk_ms_), [this] { do_read(); });
     boost::asio::post(strand_, [this] { do_read(); });
@@ -193,7 +193,7 @@ void AlsaStream::do_read()
         if (first_)
         {
             LOG(TRACE, LOG_TAG) << "First read, initializing nextTick to now\n";
-            nextTick_ = std::chrono::steady_clock::now();
+            nextTick_ = chronos::clk::now();
         }
 
         auto avail = snd_pcm_avail(handle_);
@@ -303,7 +303,7 @@ void AlsaStream::do_read()
         {
             first_ = false;
             // initialize the stream's base timestamp to now minus the chunk's duration
-            tvEncodedChunk_ = std::chrono::steady_clock::now() - duration;
+            tvEncodedChunk_ = chronos::clk::now() - duration;
         }
 
         if ((state_ == ReaderState::kPlaying) || ((state_ == ReaderState::kIdle) && send_silence_))
@@ -312,7 +312,7 @@ void AlsaStream::do_read()
         }
 
         nextTick_ += duration;
-        auto currentTick = std::chrono::steady_clock::now();
+        auto currentTick = chronos::clk::now();
         auto next_read = nextTick_ - currentTick;
         if (next_read >= 0ms)
         {

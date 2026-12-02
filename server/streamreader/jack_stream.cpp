@@ -166,7 +166,7 @@ void JackStream::start()
     // Need to start immediately, otherwise client will fail
     // due to a zero-length pcm header message
     first_ = true;
-    tvEncodedChunk_ = std::chrono::steady_clock::now();
+    tvEncodedChunk_ = chronos::clk::now();
     PcmStream::start();
 
     boost::asio::post(strand_, [this] { tryConnect(); });
@@ -339,7 +339,7 @@ int JackStream::readJackBuffers(jack_nframes_t nframes)
         if (first_)
         {
             first_ = false;
-            tvEncodedChunk_ = std::chrono::steady_clock::now() - chunk_->duration<chrono::nanoseconds>();
+            tvEncodedChunk_ = chronos::clk::now() - chunk_->duration<chrono::nanoseconds>();
         }
     }
 

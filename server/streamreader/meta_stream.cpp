@@ -152,13 +152,13 @@ void MetaStream::onChunkRead(const PcmStream* pcmStream, const msg::PcmChunk& ch
     {
         first_read_ = false;
         LOG(INFO, LOG_TAG) << "first read, updating timestamp\n";
-        tvEncodedChunk_ = std::chrono::steady_clock::now() - chunk.duration<std::chrono::nanoseconds>();
-        next_tick_ = std::chrono::steady_clock::now();
+        tvEncodedChunk_ = chronos::clk::now() - chunk.duration<std::chrono::nanoseconds>();
+        next_tick_ = chronos::clk::now();
     }
 
 
     next_tick_ += chunk.duration<std::chrono::nanoseconds>();
-    auto currentTick = std::chrono::steady_clock::now();
+    auto currentTick = chronos::clk::now();
     auto next_read = next_tick_ - currentTick;
 
     // Read took longer, wait for the buffer to fill up

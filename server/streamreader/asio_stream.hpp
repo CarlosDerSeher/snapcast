@@ -62,7 +62,7 @@ protected:
     /// read from asio stream
     virtual void do_read();
     /// Start a timer that will change the stream state to idle after \p duration
-    void check_state(const std::chrono::steady_clock::duration& duration);
+    void check_state(const chronos::clk::duration& duration);
 
     /// Use Timer \p timer to call \p handler after \p duration
     template <typename Timer, typename Rep, typename Period>
@@ -74,7 +74,7 @@ protected:
     bool first_;
 
     /// next read = current chunk start + chunk duration
-    std::chrono::time_point<std::chrono::steady_clock> nextTick_;
+    std::chrono::time_point<chronos::clk> nextTick_;
     /// chunk read buffer
     uint32_t buffer_ms_;
     /// read timer
@@ -133,7 +133,7 @@ AsioStream<ReadStream>::AsioStream(PcmStream::Listener* pcmListener, boost::asio
 
 
 template <typename ReadStream>
-void AsioStream<ReadStream>::check_state(const std::chrono::steady_clock::duration& duration)
+void AsioStream<ReadStream>::check_state(const chronos::clk::duration& duration)
 {
     state_timer_.expires_after(duration);
     state_timer_.async_wait([this, self = shared_from_this(), duration](const boost::system::error_code& ec)
@@ -178,7 +178,7 @@ template <typename ReadStream>
 void AsioStream<ReadStream>::on_connect()
 {
     first_ = true;
-    tvEncodedChunk_ = std::chrono::steady_clock::now();
+    tvEncodedChunk_ = chronos::clk::now();
     do_read();
 }
 
@@ -231,7 +231,7 @@ void AsioStream<ReadStream>::do_read()
 
         // if (!first_)
         // {
-        //     auto now = std::chrono::steady_clock::now();
+        //     auto now = chronos::clk::now();
         //     auto stream2systime_diff = now - tvEncodedChunk_;
         //     if (stream2systime_diff > chronos::sec(5) + chronos::msec(chunk_ms_))
         //     {
@@ -244,13 +244,13 @@ void AsioStream<ReadStream>::do_read()
         if (first_)
         {
             first_ = false;
-            tvEncodedChunk_ = std::chrono::steady_clock::now() - chunk_->duration<std::chrono::nanoseconds>();
-            nextTick_ = std::chrono::steady_clock::now();
+            tvEncodedChunk_ = chronos::clk::now() - chunk_->duration<std::chrono::nanoseconds>();
+            nextTick_ = chronos::clk::now();
         }
 
         chunkRead(*chunk_);
         nextTick_ += chunk_->duration<std::chrono::nanoseconds>();
-        auto currentTick = std::chrono::steady_clock::now();
+        auto currentTick = chronos::clk::now();
 
         // Synchronize read to chunk_ms_
         if (nextTick_ >= currentTick)

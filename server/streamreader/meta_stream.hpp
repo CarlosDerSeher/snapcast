@@ -81,7 +81,7 @@ private:
     std::shared_ptr<PcmStream> active_stream_;
     std::unique_ptr<Resampler> resampler_;
     bool first_read_;
-    std::chrono::time_point<std::chrono::steady_clock> next_tick_;
+    std::chrono::time_point<chronos::clk> next_tick_;
 };
 
 } // namespace streamreader
